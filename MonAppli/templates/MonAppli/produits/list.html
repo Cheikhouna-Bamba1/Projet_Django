@@ -1,0 +1,120 @@
+﻿{% extends 'layout.html' %}
+
+{% block content %}
+<div class="row mt-4">
+    <!-- Formulaire d'ajout rapide (Logique originale + Image) -->
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Ajouter un Produit</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{% url 'produit_add' %}" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-2">
+                        <label class="form-label small mb-1">NomProduit :*</label>
+                        <input type="text" class="form-control form-control-sm" name="nomP" required>
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label small mb-1">Prix :*</label>
+                        <input type="Number" inputmode="decimal" step="0.01" class="form-control form-control-sm"
+                            name="prix" required>
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label small mb-1">DescriptionProduit :</label>
+                        <textarea class="form-control form-control-sm" name="descriptionP" rows="2"></textarea>
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label small mb-1">Image :</label>
+                        <input type="file" class="form-control form-control-sm" name="image" accept="image/*">
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label small mb-1">NomCatégorie :*</label>
+                        <input type="text" class="form-control form-control-sm" name="nomC" required>
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label small mb-1">DescriptionCatégorie :</label>
+                        <textarea class="form-control form-control-sm" name="descriptionC" rows="2"></textarea>
+                    </div>
+
+                    <button class="btn btn-success btn-sm w-100 mt-2">Ajouter</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Liste des Produits -->
+    <div class="col-md-8">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h1 class="h3">Liste des Produits</h1>
+
+            <!-- Barre de Recherche Perfectionnée -->
+            <form method="GET" class="d-flex gap-1 align-items-center">
+                <select name="type" class="form-select form-select-sm" style="width: auto;">
+                    <option value="all" {% if search_type == 'all' %}selected{% endif %}>Tout</option>
+                    <option value="nom" {% if search_type == 'nom' %}selected{% endif %}>Par Nom</option>
+                    <option value="categorie" {% if search_type == 'categorie' %}selected{% endif %}>Par Catégorie
+                    </option>
+                </select>
+                <input type="text" name="q" class="form-control form-control-sm" placeholder="Rechercher..."
+                    value="{{ query }}">
+                <button type="submit" class="btn btn-sm btn-primary">Chercher</button>
+                {% if query %}
+                <a href="{% url 'produit_list' %}" class="btn btn-sm btn-outline-secondary">X</a>
+                {% endif %}
+            </form>
+        </div>
+
+        <table class="table table-sm table-striped table-hover table-bordered align-middle">
+            <thead class="table-dark text-center">
+                <tr>
+                    <th style="width: 50px;">ID</th>
+                    <th style="width: 80px;">Image</th>
+                    <th>Nom</th>
+                    <th>Prix</th>
+                    <th>Catégorie</th>
+                    <th style="width: 150px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in produits %}
+                <tr>
+                    <td class="text-center">{{ p.id }}</td>
+                    <td class="text-center">
+                        {% if p.image %}
+                        <img src="{{ p.image.url }}" alt="{{ p.nom }}" class="img-fluid rounded shadow-sm"
+                            style="max-height: 50px;">
+                        {% else %}
+                        <span class="text-muted small">N/A</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ p.nom }}</td>
+                    <td class="text-center text-nowrap">{{ p.prix }} </td>
+                    <td class="text-center">{{ p.categorie.nom }}</td>
+                    <td class="text-center">
+                        <div class="d-flex gap-1 justify-content-center">
+                            <a href="{% url 'produit_edit' p.id %}" class="btn btn-xs btn-warning py-0 px-2"
+                                style="font-size: 0.75rem;">Modifier</a>
+                            <a href="{% url 'produit_delete' p.id %}" class="btn btn-xs btn-danger py-0 px-2"
+                                style="font-size: 0.75rem;">Supprimer</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-3">Aucun produit trouvé.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Pagination (Clean & DRY) -->
+        {% include 'MonAppli/_pagination.html' with page_obj=produits %}
+    </div>
+</div>
+{% endblock %}

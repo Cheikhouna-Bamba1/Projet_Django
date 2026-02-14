@@ -1,0 +1,64 @@
+{% extends 'layout.html' %}
+
+{% block content%}
+<div class="container">
+    <div class="container-fluid">
+        <div class="row mt-4">
+            <div class="col-md-4">
+
+                <form method="post" action="{% url 'addProduct' %}">
+                    {% csrf_token %}
+                    <label class="form-label">NomProduit :*</label>
+                    <input type="text" class="form-control" name="nomP">
+
+                    <label class="form-label">Prix :*</label>
+                    <input type="Number" inputmode="decimal" step="any" class="form-control" name="prix">
+
+                    <label class="form-label">DescriptionProduit :</label>
+                    <input type="text" class="form-control" name="descriptionP">
+
+                    <label class="form-label">NomCategarie :*</label>
+                    <input type="text" class="form-control" name="nomC">
+
+                    <label class="form-label">DescriptionCategorie :</label>
+                    <input type="text" class="form-control" name="descriptionC">
+
+                    <button class="btn btn-success">Ajouter</button>
+
+                </form>
+            </div>
+            <div class="col-md-8">
+                <table class="table table-striped table-hover table-bordered">
+
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>Nom du produit</th>
+                            <th>Prix</th>
+                            <th>Description du produit</th>
+                            <th>Nom categorie</th>
+                            <th>Description Categorie</th>
+                            <th>dateCreation</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for p in produits %}
+                        <tr>
+                            <td>{{ p.id }}</td>
+                            <td>{{ p.nomP }}</td>
+                            <td>{{ p.prix }} €</td>
+                            <td>{{ p.descriptionP }}</td>
+                            <td>{{ p.categorie.nomC }}</td>
+                            <td>{{ p.categorie.descriptionC }}</td>
+                            <td>{{ p.dateCreation }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
